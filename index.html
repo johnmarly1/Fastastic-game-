@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch The Gems</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    overflow:hidden;
+    background:linear-gradient(135deg,#0f172a,#1e293b,#020617);
+    height:100vh;
+}
+
+#game{
+    width:100vw;
+    height:100vh;
+    position:relative;
+}
+
+#player{
+    width:80px;
+    height:80px;
+    position:absolute;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:60px;
+    text-align:center;
+}
+
+.gem{
+    position:absolute;
+    font-size:40px;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    from{
+        transform:translateY(-50px);
+    }
+    to{
+        transform:translateY(110vh);
+    }
+}
+
+#score{
+    position:absolute;
+    top:20px;
+    left:20px;
+    color:white;
+    font-size:28px;
+    font-weight:bold;
+}
+
+#startScreen{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    z-index:10;
+}
+
+h1{
+    font-size:60px;
+    margin-bottom:20px;
+    color:#38bdf8;
+}
+
+button{
+    padding:15px 40px;
+    border:none;
+    border-radius:50px;
+    font-size:20px;
+    cursor:pointer;
+    background:#38bdf8;
+    color:white;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+#gameOver{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    color:white;
+    z-index:20;
+}
+
+#gameOver h2{
+    font-size:50px;
+    margin-bottom:15px;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+
+<div id="score">Score: 0</div>
+
+<div id="player">🧺</div>
+
+<div id="startScreen">
+    <h1>Catch The Gems 💎</h1>
+    <p style="margin-bottom:20px;">Move your mouse and catch gems!</p>
+    <button onclick="startGame()">Play Now</button>
+</div>
+
+<div id="gameOver">
+    <h2>Game Over</h2>
+    <p id="finalScore"></p>
+    <br>
+    <button onclick="location.reload()">Play Again</button>
+</div>
+
+</div>
+
+<script>
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const scoreText = document.getElementById("score");
+
+let score = 0;
+let speed = 3000;
+let playing = false;
+
+document.addEventListener("mousemove", e=>{
+    if(!playing) return;
+
+    let x = e.clientX - 40;
+
+    if(x < 0) x = 0;
+    if(x > window.innerWidth-80)
+        x = window.innerWidth-80;
+
+    player.style.left = x + "px";
+});
+
+function createGem(){
+
+    if(!playing) return;
+
+    const gem = document.createElement("div");
+    gem.className = "gem";
+    gem.innerHTML = "💎";
+
+    const left = Math.random() * (window.innerWidth-40);
+
+    gem.style.left = left + "px";
+    gem.style.animationDuration = speed/1000 + "s";
+
+    game.appendChild(gem);
+
+    const move = setInterval(()=>{
+
+        const gemRect = gem.getBoundingClientRect();
+        const playerRect = player.getBoundingClientRect();
+
+        if(
+            gemRect.bottom >= playerRect.top &&
+            gemRect.left < playerRect.right &&
+            gemRect.right > playerRect.left
+        ){
+            score++;
+            scoreText.innerHTML = "Score: " + score;
+
+            gem.remove();
+            clearInterval(move);
+
+            if(score % 5 === 0){
+                speed -= 150;
+                if(speed < 800) speed = 800;
+            }
+        }
+
+        if(gemRect.top > window.innerHeight){
+            gameOver();
+            clearInterval(move);
+        }
+
+    },20);
+
+    gem.addEventListener("animationend", ()=>{
+        gem.remove();
+    });
+}
+
+function startGame(){
+    playing = true;
+    document.getElementById("startScreen").style.display="none";
+
+    setInterval(()=>{
+        if(playing){
+            createGem();
+        }
+    },700);
+}
+
+function gameOver(){
+    playing = false;
+
+    document.getElementById("finalScore").innerHTML =
+    "Your Score: " + score;
+
+    document.getElementById("gameOver").style.display="flex";
+}
+</script>
+
+</body>
+</html>
